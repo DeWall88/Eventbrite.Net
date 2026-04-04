@@ -35,7 +35,7 @@
 
     <!-- Reproducible builds -->
     <Deterministic>true</Deterministic>
-    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
 
     <!-- Treat missing XML doc comments as build errors -->
     <WarningsAsErrors>CS1591</WarningsAsErrors>
