@@ -30,6 +30,7 @@ public static class EventbriteServiceCollectionExtensions
     public static IServiceCollection AddEventbriteIntegration(this IServiceCollection services, IConfiguration configuration, bool isExternallyAuthenticated = false)
     {
         services.AddMemoryCache();
+        services.AddTransient<EventbriteTransientRetryHandler>();
         services.AddSingleton<IEventbriteTokenStore, InMemoryEventbriteTokenStore>();
         services.AddSingleton<IEventbriteStateStore, MemoryEventbriteStateStore>();
 
@@ -55,7 +56,8 @@ public static class EventbriteServiceCollectionExtensions
             var options = serviceProvider.GetRequiredService<IOptionsMonitor<EventbriteOptions>>().CurrentValue;
             ConfigureHttpClientDefaults(client, options);
             client.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", "Bearer " + options.PRIVATE_TOKEN);
-        });
+        })
+        .AddHttpMessageHandler<EventbriteTransientRetryHandler>();
 
         return services;
     }
@@ -76,7 +78,8 @@ public static class EventbriteServiceCollectionExtensions
         {
             var options = serviceProvider.GetRequiredService<IOptionsMonitor<EventbriteOptions>>().CurrentValue;
             ConfigureHttpClientDefaults(client, options);
-        });
+        })
+        .AddHttpMessageHandler<EventbriteTransientRetryHandler>();
 
         return services;
     }

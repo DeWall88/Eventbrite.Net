@@ -43,6 +43,12 @@ public sealed class EventbriteOptions
     public string? FrontendRedirectUri { get; set; }
 
     /// <summary>
+    /// Enables transient retry handling for Eventbrite HTTP calls.
+    /// Defaults to <see langword="true"/>.
+    /// </summary>
+    public bool RETRY_ENABLED { get; set; } = true;
+
+    /// <summary>
     /// OAuth 2.0 scopes to request during authorization.
     /// Each entry is a scope string; they are joined with a space character before being sent to Eventbrite.
     /// Defaults to an empty array (no explicit scopes requested).
