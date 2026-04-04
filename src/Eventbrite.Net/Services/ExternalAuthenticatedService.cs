@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Eventbrite.Helpers;
+using Eventbrite.Models;
 using Eventbrite.Repositories;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
@@ -129,7 +130,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
     public async Task<TResponse?> SendJsonAsync<TRequest, TResponse>(HttpMethod method, string path, TRequest? request = default, CancellationToken cancellationToken = default)
     {
         var response = await SendWithAuthorizationAsync(accessToken => CreateJsonRequest(method, path, request, accessToken), cancellationToken);
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessOrThrowAsync(response, path, cancellationToken);
 
         if (response.Content.Headers.ContentLength is 0)
         {
@@ -200,7 +201,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
             ["refresh_token"] = refreshToken
         }), cancellationToken);
 
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessOrThrowAsync(response, options.TOKEN_ENDPOINT, cancellationToken);
 
         var tokenResponse = await ReadTokenResponseAsync(response, cancellationToken);
         var tokenSet = tokenResponse.ToTokenSet();
@@ -220,7 +221,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
             ["redirect_uri"] = options.REDIRECT_URI
         }), cancellationToken);
 
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessOrThrowAsync(response, options.TOKEN_ENDPOINT, cancellationToken);
 
         var tokenResponse = await ReadTokenResponseAsync(response, cancellationToken);
         return tokenResponse.ToTokenSet();
@@ -287,6 +288,36 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
         }
 
         return options;
+    }
+
+    private static async Task EnsureSuccessOrThrowAsync(HttpResponseMessage response, string requestPath, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var (eventbriteError, responseBody) = await ReadErrorPayloadAsync(response, cancellationToken);
+        throw new EventbriteApiException(response.StatusCode, requestPath, eventbriteError, responseBody);
+    }
+
+    private static async Task<(EventbriteError? EventbriteError, string? ResponseBody)> ReadErrorPayloadAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (string.IsNullOrWhiteSpace(responseBody))
+            {
+                return (null, null);
+            }
+
+            var eventbriteError = JsonSerializer.Deserialize<EventbriteError>(responseBody);
+            return (eventbriteError, responseBody);
+        }
+        catch
+        {
+            return (null, null);
+        }
     }
 
     private sealed class EventbriteTokenResponse
