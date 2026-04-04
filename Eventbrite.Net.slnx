@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/docs/">
+    <File Path="docs/endpoint-implementation.plan.md" />
+    <File Path="docs/eventbriteapiv3public.apib" />
+    <File Path="docs/model-implementation.plan.md" />
+    <File Path="docs/nuget-publish.plan.md" />
+    <File Path="docs/xml-documentation.plan.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Eventbrite.Net/Eventbrite.Net.csproj" />
+  </Folder>
+</Solution>

@@ -418,4 +418,5 @@ FodyWeavers.xsd
 *.msp
 
 # Agent plans
-*.plan
+*.plan.*
+copilot-*
