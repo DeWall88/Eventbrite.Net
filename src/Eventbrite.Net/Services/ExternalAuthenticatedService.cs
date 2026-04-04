@@ -54,7 +54,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
         {
             ["response_type"] = "code",
             ["client_id"] = options.API_KEY,
-            ["redirect_uri"] = options.RedirectUri,
+            ["redirect_uri"] = options.REDIRECT_URI,
             ["state"] = state
         };
 
@@ -63,7 +63,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
             queryParameters["scope"] = string.Join(' ', options.Scopes);
         }
 
-        var authorizationUrl = QueryHelpers.AddQueryString(options.AuthorizationEndpoint, queryParameters);
+        var authorizationUrl = QueryHelpers.AddQueryString(options.AUTHORIZATION_ENDPOINT, queryParameters);
         return new Uri(authorizationUrl, UriKind.Absolute);
     }
 
@@ -191,7 +191,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
     {
         var options = GetValidatedOptions();
 
-        var response = await _httpClient.PostAsync(options.TokenEndpoint, new FormUrlEncodedContent(new Dictionary<string, string?>
+        var response = await _httpClient.PostAsync(options.TOKEN_ENDPOINT, new FormUrlEncodedContent(new Dictionary<string, string?>
         {
             ["grant_type"] = "refresh_token",
             ["client_id"] = options.API_KEY,
@@ -210,13 +210,13 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
 
     private async Task<EventbriteTokenSet> ExchangeCodeForTokenAsync(string code, EventbriteOptions options, CancellationToken cancellationToken)
     {
-        var response = await _httpClient.PostAsync(options.TokenEndpoint, new FormUrlEncodedContent(new Dictionary<string, string?>
+        var response = await _httpClient.PostAsync(options.TOKEN_ENDPOINT, new FormUrlEncodedContent(new Dictionary<string, string?>
         {
             ["grant_type"] = "authorization_code",
             ["client_id"] = options.API_KEY,
             ["client_secret"] = options.CLIENT_SECRET,
             ["code"] = code,
-            ["redirect_uri"] = options.RedirectUri
+            ["redirect_uri"] = options.REDIRECT_URI
         }), cancellationToken);
 
         response.EnsureSuccessStatusCode();
@@ -257,32 +257,32 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
 
         if (string.IsNullOrWhiteSpace(options.API_KEY))
         {
-            throw new InvalidOperationException("Eventbrite ClientId is not configured.");
+            throw new InvalidOperationException("Eventbrite API_KEY is not configured.");
         }
 
         if (string.IsNullOrWhiteSpace(options.CLIENT_SECRET))
         {
-            throw new InvalidOperationException("Eventbrite ClientSecret is not configured.");
+            throw new InvalidOperationException("Eventbrite CLIENT_SECRET is not configured.");
         }
 
-        if (string.IsNullOrWhiteSpace(options.RedirectUri))
+        if (string.IsNullOrWhiteSpace(options.REDIRECT_URI))
         {
-            throw new InvalidOperationException("Eventbrite RedirectUri is not configured.");
+            throw new InvalidOperationException("Eventbrite REDIRECT_URI is not configured.");
         }
 
-        if (!Uri.TryCreate(options.AuthorizationEndpoint, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(options.AUTHORIZATION_ENDPOINT, UriKind.Absolute, out _))
         {
-            throw new InvalidOperationException("Eventbrite AuthorizationEndpoint must be an absolute URI.");
+            throw new InvalidOperationException("Eventbrite AUTHORIZATION_ENDPOINT must be an absolute URI.");
         }
 
-        if (!Uri.TryCreate(options.TokenEndpoint, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(options.TOKEN_ENDPOINT, UriKind.Absolute, out _))
         {
-            throw new InvalidOperationException("Eventbrite TokenEndpoint must be an absolute URI.");
+            throw new InvalidOperationException("Eventbrite TOKEN_ENDPOINT must be an absolute URI.");
         }
 
-        if (!Uri.TryCreate(options.ApiBaseUrl, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(options.API_BASE_URL, UriKind.Absolute, out _))
         {
-            throw new InvalidOperationException("Eventbrite ApiBaseUrl must be an absolute URI.");
+            throw new InvalidOperationException("Eventbrite API_BASE_URL must be an absolute URI.");
         }
 
         return options;

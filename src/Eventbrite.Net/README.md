@@ -32,7 +32,7 @@ Add an `Eventbrite` section to `appsettings.json` (non-secret values only):
 {
   "Eventbrite": {
     "API_KEY": "<your-client-id>",
-    "RedirectUri": "https://yourapp.com/eventbrite/auth/callback",
+    "REDIRECT_URI": "https://yourapp.com/eventbrite/auth/callback",
     "FrontendRedirectUri": "https://yourapp.com/dashboard",
     "Scopes": []
   }
@@ -53,12 +53,12 @@ dotnet user-secrets set "Eventbrite:PRIVATE_TOKEN" "<your-private-token>"
 | `Eventbrite:API_KEY` | OAuth only | — | OAuth application client ID |
 | `Eventbrite:CLIENT_SECRET` | OAuth only | — | OAuth application client secret (**use secrets**) |
 | `Eventbrite:PRIVATE_TOKEN` | Private only | — | Long-lived private OAuth token (**use secrets**) |
-| `Eventbrite:RedirectUri` | OAuth only | `""` | Absolute callback URI registered in your Eventbrite app |
+| `Eventbrite:REDIRECT_URI` | OAuth only | `""` | Absolute callback URI registered in your Eventbrite app |
 | `Eventbrite:FrontendRedirectUri` | No | `null` | Where to redirect the browser after a successful OAuth callback |
 | `Eventbrite:Scopes` | No | `[]` | OAuth scopes to request (space-joined before sending) |
-| `Eventbrite:ApiBaseUrl` | No | `https://www.eventbriteapi.com/v3/` | Eventbrite REST API base URL |
-| `Eventbrite:AuthorizationEndpoint` | No | `https://www.eventbrite.com/oauth/authorize` | OAuth authorization endpoint |
-| `Eventbrite:TokenEndpoint` | No | `https://www.eventbrite.com/oauth/token` | OAuth token endpoint |
+| `Eventbrite:API_BASE_URL` | No | `https://www.eventbriteapi.com/v3/` | Eventbrite REST API base URL |
+| `Eventbrite:AUTHORIZATION_ENDPOINT` | No | `https://www.eventbrite.com/oauth/authorize` | OAuth authorization endpoint |
+| `Eventbrite:TOKEN_ENDPOINT` | No | `https://www.eventbrite.com/oauth/token` | OAuth token endpoint |
 
 ---
 
