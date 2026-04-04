@@ -25,7 +25,8 @@ public class PrivateAuthenticatedService : EventbriteApiServiceBase, IPrivateAut
     protected override async Task<T> GetAsync<T>(string path, CancellationToken cancellationToken)
     {
         var response = await _httpClient.GetAsync(path, cancellationToken);
-        return (await response.Content.ReadFromJsonAsync<T>(cancellationToken))!;
+        response.EnsureSuccessStatusCode();
+        return await ReadJsonOrDefaultAsync<T>(response, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -33,7 +34,7 @@ public class PrivateAuthenticatedService : EventbriteApiServiceBase, IPrivateAut
     {
         var response = await _httpClient.PostAsJsonAsync(path, body, cancellationToken);
         response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken))!;
+        return await ReadJsonOrDefaultAsync<TResponse>(response, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -41,5 +42,16 @@ public class PrivateAuthenticatedService : EventbriteApiServiceBase, IPrivateAut
     {
         var response = await _httpClient.DeleteAsync(path, cancellationToken);
         response.EnsureSuccessStatusCode();
+    }
+
+    private static async Task<T> ReadJsonOrDefaultAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.Content.Headers.ContentLength is 0)
+        {
+            return default!;
+        }
+
+        var result = await response.Content.ReadFromJsonAsync<T>(cancellationToken);
+        return result!;
     }
 }

@@ -12,6 +12,9 @@ namespace Eventbrite.Helpers;
 /// </summary>
 public static class EventbriteServiceCollectionExtensions
 {
+    private static readonly TimeSpan DefaultHttpTimeout = TimeSpan.FromSeconds(100);
+    private const string DefaultUserAgent = "Eventbrite.Net/0.x (+https://github.com/DeWall88/Eventbrite.Net)";
+
     /// <summary>
     /// Registers core Eventbrite services — options, memory cache, token store, and state store —
     /// then delegates to either <see cref="AddEventbriteExternalAuthenticatedIntegration"/> or
@@ -50,7 +53,7 @@ public static class EventbriteServiceCollectionExtensions
         services.AddHttpClient<IPrivateAuthenticatedService, PrivateAuthenticatedService>((serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptionsMonitor<EventbriteOptions>>().CurrentValue;
-            client.BaseAddress = new Uri(options.API_BASE_URL, UriKind.Absolute);
+            ConfigureHttpClientDefaults(client, options);
             client.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", "Bearer " + options.PRIVATE_TOKEN);
         });
 
@@ -72,7 +75,7 @@ public static class EventbriteServiceCollectionExtensions
         services.AddHttpClient<IExternalAuthenticatedService, ExternalAuthenticatedService>((serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptionsMonitor<EventbriteOptions>>().CurrentValue;
-            client.BaseAddress = new Uri(options.API_BASE_URL, UriKind.Absolute);
+            ConfigureHttpClientDefaults(client, options);
         });
 
         return services;
@@ -86,5 +89,12 @@ public static class EventbriteServiceCollectionExtensions
             .ValidateOnStart();
 
         return services;
+    }
+
+    private static void ConfigureHttpClientDefaults(HttpClient client, EventbriteOptions options)
+    {
+        client.BaseAddress = new Uri(options.API_BASE_URL, UriKind.Absolute);
+        client.Timeout = DefaultHttpTimeout;
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", DefaultUserAgent);
     }
 }

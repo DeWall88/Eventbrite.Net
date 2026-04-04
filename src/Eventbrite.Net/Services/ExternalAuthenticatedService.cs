@@ -129,13 +129,14 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
     public async Task<TResponse?> SendJsonAsync<TRequest, TResponse>(HttpMethod method, string path, TRequest? request = default, CancellationToken cancellationToken = default)
     {
         var response = await SendWithAuthorizationAsync(accessToken => CreateJsonRequest(method, path, request, accessToken), cancellationToken);
+        response.EnsureSuccessStatusCode();
 
-        await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        if (responseStream.CanSeek && responseStream.Length == 0)
+        if (response.Content.Headers.ContentLength is 0)
         {
             return default;
         }
 
+        await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
         return await JsonSerializer.DeserializeAsync<TResponse>(responseStream, cancellationToken: cancellationToken);
     }
 
