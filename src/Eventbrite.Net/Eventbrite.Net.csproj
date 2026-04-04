@@ -8,15 +8,16 @@
 
     <!-- Package identity -->
     <PackageId>Eventbrite.Net</PackageId>
-    <Version>1.0.0</Version>
+    <Version>0.1.1</Version>
     <Authors>DeWall88</Authors>
     <Copyright>© 2025 DeWall88</Copyright>
-    <Description>A strongly-typed .NET 10 client library for the Eventbrite REST API. Supports both private-token and OAuth 2.0 authorization-code authentication, with built-in DI registration, in-memory token storage, and full IntelliSense documentation.</Description>
-    <PackageTags>eventbrite;api;client;oauth;events;ticketing;rest</PackageTags>
+    <Description>A strongly-typed .NET 10 client library for the Eventbrite REST API v3. Supports both private-token and OAuth 2.0 authorization-code authentication, with built-in DI registration, in-memory token storage, and full IntelliSense documentation.</Description>
+    <PackageReleaseNotes>Targets Eventbrite REST API v3.</PackageReleaseNotes>
+    <PackageTags>eventbrite;api;eventbrite-api-v3;client;oauth;events;ticketing;rest</PackageTags>
 
     <!-- Repository and project links -->
-    <PackageProjectUrl>https://github.com/DeWall88/OS-LAN.NET</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/DeWall88/OS-LAN.NET</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/DeWall88/Eventbrite.Net</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/DeWall88/Eventbrite.Net</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
 
     <!-- License -->
