@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Eventbrite.Helpers;
+using Eventbrite.Models;
 using Eventbrite.Repositories;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
@@ -54,7 +55,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
         {
             ["response_type"] = "code",
             ["client_id"] = options.API_KEY,
-            ["redirect_uri"] = options.RedirectUri,
+            ["redirect_uri"] = options.REDIRECT_URI,
             ["state"] = state
         };
 
@@ -63,7 +64,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
             queryParameters["scope"] = string.Join(' ', options.Scopes);
         }
 
-        var authorizationUrl = QueryHelpers.AddQueryString(options.AuthorizationEndpoint, queryParameters);
+        var authorizationUrl = QueryHelpers.AddQueryString(options.AUTHORIZATION_ENDPOINT, queryParameters);
         return new Uri(authorizationUrl, UriKind.Absolute);
     }
 
@@ -129,13 +130,14 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
     public async Task<TResponse?> SendJsonAsync<TRequest, TResponse>(HttpMethod method, string path, TRequest? request = default, CancellationToken cancellationToken = default)
     {
         var response = await SendWithAuthorizationAsync(accessToken => CreateJsonRequest(method, path, request, accessToken), cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, path, cancellationToken);
 
-        await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        if (responseStream.CanSeek && responseStream.Length == 0)
+        if (response.Content.Headers.ContentLength is 0)
         {
             return default;
         }
 
+        await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
         return await JsonSerializer.DeserializeAsync<TResponse>(responseStream, cancellationToken: cancellationToken);
     }
 
@@ -191,7 +193,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
     {
         var options = GetValidatedOptions();
 
-        var response = await _httpClient.PostAsync(options.TokenEndpoint, new FormUrlEncodedContent(new Dictionary<string, string?>
+        var response = await _httpClient.PostAsync(options.TOKEN_ENDPOINT, new FormUrlEncodedContent(new Dictionary<string, string?>
         {
             ["grant_type"] = "refresh_token",
             ["client_id"] = options.API_KEY,
@@ -199,7 +201,7 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
             ["refresh_token"] = refreshToken
         }), cancellationToken);
 
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessOrThrowAsync(response, options.TOKEN_ENDPOINT, cancellationToken);
 
         var tokenResponse = await ReadTokenResponseAsync(response, cancellationToken);
         var tokenSet = tokenResponse.ToTokenSet();
@@ -210,16 +212,16 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
 
     private async Task<EventbriteTokenSet> ExchangeCodeForTokenAsync(string code, EventbriteOptions options, CancellationToken cancellationToken)
     {
-        var response = await _httpClient.PostAsync(options.TokenEndpoint, new FormUrlEncodedContent(new Dictionary<string, string?>
+        var response = await _httpClient.PostAsync(options.TOKEN_ENDPOINT, new FormUrlEncodedContent(new Dictionary<string, string?>
         {
             ["grant_type"] = "authorization_code",
             ["client_id"] = options.API_KEY,
             ["client_secret"] = options.CLIENT_SECRET,
             ["code"] = code,
-            ["redirect_uri"] = options.RedirectUri
+            ["redirect_uri"] = options.REDIRECT_URI
         }), cancellationToken);
 
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessOrThrowAsync(response, options.TOKEN_ENDPOINT, cancellationToken);
 
         var tokenResponse = await ReadTokenResponseAsync(response, cancellationToken);
         return tokenResponse.ToTokenSet();
@@ -257,35 +259,65 @@ internal sealed class ExternalAuthenticatedService : EventbriteApiServiceBase, I
 
         if (string.IsNullOrWhiteSpace(options.API_KEY))
         {
-            throw new InvalidOperationException("Eventbrite ClientId is not configured.");
+            throw new InvalidOperationException("Eventbrite API_KEY is not configured.");
         }
 
         if (string.IsNullOrWhiteSpace(options.CLIENT_SECRET))
         {
-            throw new InvalidOperationException("Eventbrite ClientSecret is not configured.");
+            throw new InvalidOperationException("Eventbrite CLIENT_SECRET is not configured.");
         }
 
-        if (string.IsNullOrWhiteSpace(options.RedirectUri))
+        if (string.IsNullOrWhiteSpace(options.REDIRECT_URI))
         {
-            throw new InvalidOperationException("Eventbrite RedirectUri is not configured.");
+            throw new InvalidOperationException("Eventbrite REDIRECT_URI is not configured.");
         }
 
-        if (!Uri.TryCreate(options.AuthorizationEndpoint, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(options.AUTHORIZATION_ENDPOINT, UriKind.Absolute, out _))
         {
-            throw new InvalidOperationException("Eventbrite AuthorizationEndpoint must be an absolute URI.");
+            throw new InvalidOperationException("Eventbrite AUTHORIZATION_ENDPOINT must be an absolute URI.");
         }
 
-        if (!Uri.TryCreate(options.TokenEndpoint, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(options.TOKEN_ENDPOINT, UriKind.Absolute, out _))
         {
-            throw new InvalidOperationException("Eventbrite TokenEndpoint must be an absolute URI.");
+            throw new InvalidOperationException("Eventbrite TOKEN_ENDPOINT must be an absolute URI.");
         }
 
-        if (!Uri.TryCreate(options.ApiBaseUrl, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(options.API_BASE_URL, UriKind.Absolute, out _))
         {
-            throw new InvalidOperationException("Eventbrite ApiBaseUrl must be an absolute URI.");
+            throw new InvalidOperationException("Eventbrite API_BASE_URL must be an absolute URI.");
         }
 
         return options;
+    }
+
+    private static async Task EnsureSuccessOrThrowAsync(HttpResponseMessage response, string requestPath, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var (eventbriteError, responseBody) = await ReadErrorPayloadAsync(response, cancellationToken);
+        throw new EventbriteApiException(response.StatusCode, requestPath, eventbriteError, responseBody);
+    }
+
+    private static async Task<(EventbriteError? EventbriteError, string? ResponseBody)> ReadErrorPayloadAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (string.IsNullOrWhiteSpace(responseBody))
+            {
+                return (null, null);
+            }
+
+            var eventbriteError = JsonSerializer.Deserialize<EventbriteError>(responseBody);
+            return (eventbriteError, responseBody);
+        }
+        catch
+        {
+            return (null, null);
+        }
     }
 
     private sealed class EventbriteTokenResponse

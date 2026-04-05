@@ -25,22 +25,28 @@ public sealed class EventbriteOptions
     public string? PUBLIC_TOKEN { get; set; }
 
     /// <summary>The base URL of the Eventbrite REST API. Defaults to <c>https://www.eventbriteapi.com/v3/</c>.</summary>
-    public string ApiBaseUrl { get; set; } = "https://www.eventbriteapi.com/v3/";
+    public string API_BASE_URL { get; set; } = "https://www.eventbriteapi.com/v3/";
 
     /// <summary>The Eventbrite OAuth 2.0 authorization endpoint. Defaults to <c>https://www.eventbrite.com/oauth/authorize</c>.</summary>
-    public string AuthorizationEndpoint { get; set; } = "https://www.eventbrite.com/oauth/authorize";
+    public string AUTHORIZATION_ENDPOINT { get; set; } = "https://www.eventbrite.com/oauth/authorize";
 
     /// <summary>The Eventbrite OAuth 2.0 token endpoint used for code exchange and token refresh. Defaults to <c>https://www.eventbrite.com/oauth/token</c>.</summary>
-    public string TokenEndpoint { get; set; } = "https://www.eventbrite.com/oauth/token";
+    public string TOKEN_ENDPOINT { get; set; } = "https://www.eventbrite.com/oauth/token";
 
     /// <summary>The absolute URI Eventbrite redirects to after the user authorizes the application.</summary>
-    public string RedirectUri { get; set; } = string.Empty;
+    public string REDIRECT_URI { get; set; } = string.Empty;
 
     /// <summary>
     /// Optional URI to redirect the browser to after the server-side authorization callback completes.
     /// When <see langword="null"/> the callback response is returned directly.
     /// </summary>
     public string? FrontendRedirectUri { get; set; }
+
+    /// <summary>
+    /// Enables transient retry handling for Eventbrite HTTP calls.
+    /// Defaults to <see langword="true"/>.
+    /// </summary>
+    public bool RETRY_ENABLED { get; set; } = true;
 
     /// <summary>
     /// OAuth 2.0 scopes to request during authorization.

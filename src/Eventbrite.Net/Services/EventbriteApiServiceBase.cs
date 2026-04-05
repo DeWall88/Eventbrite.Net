@@ -91,6 +91,14 @@ public abstract class EventbriteApiServiceBase : IEventbriteApiService
     }
 
     /// <inheritdoc/>
+    public Task<Event?> CreateEventAsync(string organizationId, CreateEventRequest request, CancellationToken cancellationToken = default)
+        => PostAsync<CreateEventRequest, Event?>($"organizations/{organizationId}/events/", request, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<Event?> UpdateEventAsync(string eventId, UpdateEventRequest request, CancellationToken cancellationToken = default)
+        => PostAsync<UpdateEventRequest, Event?>($"events/{eventId}/", request, cancellationToken);
+
+    /// <inheritdoc/>
     public Task<Event?> CreateEventAsync(string organizationId, Event request, CancellationToken cancellationToken = default)
         => PostAsync<Event, Event?>($"organizations/{organizationId}/events/", request, cancellationToken);
 
@@ -241,6 +249,14 @@ public abstract class EventbriteApiServiceBase : IEventbriteApiService
     /// <inheritdoc/>
     public Task<TicketClass?> GetTicketClassAsync(string eventId, string ticketClassId, CancellationToken cancellationToken = default)
         => GetAsync<TicketClass?>($"events/{eventId}/ticket_classes/{ticketClassId}/", cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<TicketClass?> CreateTicketClassAsync(string eventId, CreateTicketClassRequest request, CancellationToken cancellationToken = default)
+        => PostAsync<CreateTicketClassRequest, TicketClass?>($"events/{eventId}/ticket_classes/", request, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<TicketClass?> UpdateTicketClassAsync(string eventId, string ticketClassId, UpdateTicketClassRequest request, CancellationToken cancellationToken = default)
+        => PostAsync<UpdateTicketClassRequest, TicketClass?>($"events/{eventId}/ticket_classes/{ticketClassId}/", request, cancellationToken);
 
     /// <inheritdoc/>
     public Task<TicketClass?> CreateTicketClassAsync(string eventId, TicketClass request, CancellationToken cancellationToken = default)
@@ -485,6 +501,10 @@ public abstract class EventbriteApiServiceBase : IEventbriteApiService
     /// <inheritdoc/>
     public Task<CapacityTier?> GetCapacityTierAsync(string eventId, CancellationToken cancellationToken = default)
         => GetAsync<CapacityTier?>($"events/{eventId}/capacity_tier/", cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<CapacityTier?> UpdateCapacityTierAsync(string eventId, UpdateCapacityTierRequest request, CancellationToken cancellationToken = default)
+        => PostAsync<UpdateCapacityTierRequest, CapacityTier?>($"events/{eventId}/capacity_tier/", request, cancellationToken);
 
     /// <inheritdoc/>
     public Task<CapacityTier?> UpdateCapacityTierAsync(string eventId, CapacityTier request, CancellationToken cancellationToken = default)
