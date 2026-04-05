@@ -124,6 +124,31 @@ public class MyService(IExternalAuthenticatedService eventbrite)
 
 ---
 
+## Pagination helpers
+
+For high-volume list endpoints, you can use built-in `IAsyncEnumerable<T>` helpers from `Eventbrite.Helpers.EventbritePaginationExtensions`.
+These helpers automatically follow `continuation` tokens and yield individual items.
+
+Available helpers include:
+
+- `ListAllEventsByOrganizationAsync`
+- `ListAllAttendeesByEventAsync`
+- `ListAllOrdersByOrganizationAsync`
+- `ListAllOrdersByEventAsync`
+- `ListAllOrdersByUserAsync`
+- `ListAllTicketClassesByEventAsync`
+
+```csharp
+await foreach (var ev in eventbrite.ListAllEventsByOrganizationAsync(orgId, pageSize: 50, cancellationToken: ct))
+{
+    Console.WriteLine(ev.Name?.Text);
+}
+```
+
+Low-level paged methods are still available when you need manual cursor control.
+
+---
+
 ## Available APIs
 
 Both `IPrivateAuthenticatedService` and `IExternalAuthenticatedService` expose the full `IEventbriteApiService` surface:
@@ -337,40 +362,4 @@ Both `IPrivateAuthenticatedService` and `IExternalAuthenticatedService` expose t
 | `GetBalanceAsync` | `GET` |
 
 > All methods accept an optional `CancellationToken`. List methods accept optional `continuation` and `pageSize` parameters for cursor-based pagination. Many event/attendee methods accept an `expansions` array to embed related sub-objects inline.
-
-### Pagination helpers (`IAsyncEnumerable`)
-
-If you prefer not to manage continuation tokens manually, use the pagination extensions:
-
-- `ListAllEventsByOrganizationAsync`
-- `ListAllAttendeesByEventAsync`
-- `ListAllOrdersByOrganizationAsync`
-- `ListAllOrdersByEventAsync`
-- `ListAllOrdersByUserAsync`
-- `ListAllTicketClassesByEventAsync`
-
-```csharp
-using Eventbrite.Helpers;
-using Eventbrite.Services;
-
-public class MyService(IPrivateAuthenticatedService eventbrite)
-{
-    public async Task DumpOrdersAsync(string organizationId, CancellationToken ct)
-    {
-        await foreach (var order in eventbrite.ListAllOrdersByOrganizationAsync(organizationId, pageSize: 50, cancellationToken: ct))
-        {
-            Console.WriteLine(order.Id);
-        }
-    }
-}
-```
-
----
-
-## License
-
-[PolyForm Noncommercial License 1.0.0](LICENSE) — free for personal, educational, and non-commercial use.
-Commercial use (including charging for this library or any derivative work) requires a separate commercial license from the author.
-
-> Use of this library also requires compliance with the [Eventbrite Developer Terms of Service](https://www.eventbrite.com/help/en-us/articles/251210/eventbrite-terms-of-service/).
 
