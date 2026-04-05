@@ -7,8 +7,33 @@ on:
   workflow_dispatch:
 
 jobs:
-  publish:
+  validate:
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Restore
+        run: dotnet restore src/Eventbrite.Net/Eventbrite.Net.csproj
+
+      - name: Build
+        run: dotnet build src/Eventbrite.Net/Eventbrite.Net.csproj -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/Eventbrite.Net.Tests/Eventbrite.Net.Tests.csproj -c Release
+
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
         with:
