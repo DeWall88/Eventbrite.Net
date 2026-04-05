@@ -2,6 +2,7 @@ using Eventbrite.Repositories;
 using Eventbrite.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace Eventbrite.Helpers;
@@ -81,6 +82,40 @@ public static class EventbriteServiceCollectionExtensions
         })
         .AddHttpMessageHandler<EventbriteTransientRetryHandler>();
 
+        return services;
+    }
+
+    /// <summary>
+    /// Replaces the default in-memory token store with the distributed-cache implementation.
+    /// </summary>
+    /// <param name="services">The <see cref="IServiceCollection"/> to update.</param>
+    /// <returns>The same <see cref="IServiceCollection"/> instance for chaining.</returns>
+    public static IServiceCollection UseDistributedEventbriteTokenStore(this IServiceCollection services)
+    {
+        services.Replace(ServiceDescriptor.Singleton<IEventbriteTokenStore, DistributedCacheEventbriteTokenStore>());
+        return services;
+    }
+
+    /// <summary>
+    /// Replaces the default in-memory OAuth state store with the distributed-cache implementation.
+    /// </summary>
+    /// <param name="services">The <see cref="IServiceCollection"/> to update.</param>
+    /// <returns>The same <see cref="IServiceCollection"/> instance for chaining.</returns>
+    public static IServiceCollection UseDistributedEventbriteStateStore(this IServiceCollection services)
+    {
+        services.Replace(ServiceDescriptor.Singleton<IEventbriteStateStore, DistributedCacheEventbriteStateStore>());
+        return services;
+    }
+
+    /// <summary>
+    /// Replaces both default in-memory Eventbrite stores with distributed-cache implementations.
+    /// </summary>
+    /// <param name="services">The <see cref="IServiceCollection"/> to update.</param>
+    /// <returns>The same <see cref="IServiceCollection"/> instance for chaining.</returns>
+    public static IServiceCollection UseDistributedEventbriteStores(this IServiceCollection services)
+    {
+        services.UseDistributedEventbriteTokenStore();
+        services.UseDistributedEventbriteStateStore();
         return services;
     }
 

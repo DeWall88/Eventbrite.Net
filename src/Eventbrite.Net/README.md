@@ -338,6 +338,33 @@ Both `IPrivateAuthenticatedService` and `IExternalAuthenticatedService` expose t
 
 > All methods accept an optional `CancellationToken`. List methods accept optional `continuation` and `pageSize` parameters for cursor-based pagination. Many event/attendee methods accept an `expansions` array to embed related sub-objects inline.
 
+### Pagination helpers (`IAsyncEnumerable`)
+
+If you prefer not to manage continuation tokens manually, use the pagination extensions:
+
+- `ListAllEventsByOrganizationAsync`
+- `ListAllAttendeesByEventAsync`
+- `ListAllOrdersByOrganizationAsync`
+- `ListAllOrdersByEventAsync`
+- `ListAllOrdersByUserAsync`
+- `ListAllTicketClassesByEventAsync`
+
+```csharp
+using Eventbrite.Helpers;
+using Eventbrite.Services;
+
+public class MyService(IPrivateAuthenticatedService eventbrite)
+{
+    public async Task DumpOrdersAsync(string organizationId, CancellationToken ct)
+    {
+        await foreach (var order in eventbrite.ListAllOrdersByOrganizationAsync(organizationId, pageSize: 50, cancellationToken: ct))
+        {
+            Console.WriteLine(order.Id);
+        }
+    }
+}
+```
+
 ---
 
 ## License
