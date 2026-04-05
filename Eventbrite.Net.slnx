@@ -11,4 +11,7 @@
   <Folder Name="/src/">
     <Project Path="src/Eventbrite.Net/Eventbrite.Net.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Eventbrite.Net.Tests/Eventbrite.Net.Tests.csproj" Id="b993dba3-a1c4-4524-8296-39b4ae69129b" />
+  </Folder>
 </Solution>
